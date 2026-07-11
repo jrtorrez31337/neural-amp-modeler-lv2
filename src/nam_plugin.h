@@ -127,5 +127,6 @@ namespace NAM {
 		float bypassThresholdLinear = 0;
 		uint32_t silentSamples = 0;
 		bool smartBypassed = true;
+		bool pendingPathNotify = false;
 	};
 }
