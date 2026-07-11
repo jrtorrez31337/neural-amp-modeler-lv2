@@ -222,6 +222,12 @@ namespace NAM {
 		lv2_atom_forge_set_buffer(&atom_forge, (uint8_t*)ports.notify, ports.notify->atom.size);
 		lv2_atom_forge_sequence_head(&atom_forge, &sequence_frame, uris.units_frame);
 
+		if (pendingPathNotify)
+		{
+			write_current_path();
+			pendingPathNotify = false;
+		}
+
 		LV2_ATOM_SEQUENCE_FOREACH(ports.control, event)
 		{
 			if (event->body.type == uris.atom_Object)
@@ -523,6 +529,11 @@ namespace NAM {
 			nam->schedule->schedule_work(nam->schedule->handle, sizeof(msg), &msg);
 
 			nam->currentModelPath = msg.path;
+			// If the host opens the session with the plugin bypassed it may never
+			// call run() until bypass is lifted, preventing work_response() from
+			// delivering write_current_path().  Set a flag so process() sends the
+			// path notification on the first run() call regardless of bypass state.
+			nam->pendingPathNotify = true;
 		}
 
 		return result;
